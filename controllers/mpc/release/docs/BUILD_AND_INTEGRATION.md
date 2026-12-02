@@ -1,23 +1,23 @@
-# 빌드, 테스트, 대회 연동
+# Build, test and competition integration
 
-## 필수 환경
+## Requirements
 
-Prebuilt DLL을 사용할 때:
+With a prebuilt DLL:
 
 - Windows x64
-- Python 3.10 이상
+- Python 3.10 or later
 - NumPy 2.x
 - PyYAML 6.x
 
-C++ predictor를 다시 빌드할 때 추가로 필요합니다.
+Additionally, to rebuild the C++ predictor:
 
 - Visual Studio 2022 C++ toolchain
-- CMake 3.20 이상
+- CMake 3.20 or later
 
-`tools/build_native.cmd`의 Visual Studio와 CMake 경로는 현재 PC 기준으로 적혀
-있습니다. 설치 edition 또는 경로가 다르면 두 경로만 수정하십시오.
+The Visual Studio and CMake paths in `tools/build_native.cmd` are written for the development PC.
+If your edition or install path differs, change only those two paths.
 
-## Python 설치와 smoke test
+## Python install and smoke test
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -25,41 +25,40 @@ python -m pytest tests -q
 python student\my_submission.py --help
 ```
 
-테스트는 다음을 확인합니다.
+The tests check:
 
-- body/NED 좌표 변환과 Euler wrap
-- YAML/default config 일치
-- ATA가 0°에 가까울수록 높은 attack score
+- body/NED frame conversion and Euler wrap
+- YAML/default config agreement
+- higher attack score as ATA approaches 0°
 - opponent-independent nose advantage
-- CEM antithetic sampling과 reset 재현성
-- 좌우 대칭 structured candidates
-- native rollout 결정성
-- FCS actuator/engine 초기 응답
+- CEM antithetic sampling and reset reproducibility
+- left/right-symmetric structured candidates
+- deterministic native rollout
+- initial FCS actuator/engine response
 
-## Native predictor 재빌드
+## Rebuilding the native predictor
 
 ```powershell
 cmd.exe /d /c tools\build_native.cmd
 python -m pytest tests -q
 ```
 
-결과 DLL은 다음 위치에 생성됩니다.
+The DLL is written to:
 
 ```text
 runtime/predictor/Release/MPCJSBSim.dll
 ```
 
-C++ ABI 구조체를 변경했다면 반드시 아래 두 파일을 동시에 맞추십시오.
+If you change a C++ ABI struct, always update these two files together:
 
 ```text
 native/reduced_predictor/reduced_predictor.h
 src/mpc/native.py
 ```
 
-필드 순서, `double`/`int32`, `_pack_=8`이 다르면 계산값이 조용히 손상될 수
-있습니다.
+A mismatch in field order, `double`/`int32` or `_pack_=8` can silently corrupt the computed values.
 
-## 대회 서버 실행
+## Running against the competition server
 
 ```powershell
 python student\my_submission.py `
@@ -70,19 +69,18 @@ python student\my_submission.py `
   --monitor
 ```
 
-`student/my_submission.py`는 다음 역할만 합니다.
+`student/my_submission.py` only:
 
-1. UDP client 생성
-2. 공개 packet을 `MPCCommandPolicy`에 전달
-3. roll/pitch/yaw_cmd/throttle packet 전송
-4. 종료 시 native handle 해제
+1. creates the UDP client
+2. passes public packets to `MPCCommandPolicy`
+3. sends roll/pitch/yaw_cmd/throttle packets
+4. releases the native handle on exit
 
-여기서 protocol의 `yaw_cmd`는 rudder 명령입니다.
+Here the protocol's `yaw_cmd` is the rudder command.
 
-## 다른 코드에 MPC만 붙이기
+## Using only the MPC from other code
 
-대회 UDP adapter 없이 사용할 때는 `MPCActionProvider`에 `ActionContext`를
-전달하면 됩니다.
+Without the competition UDP adapter, pass an `ActionContext` to `MPCActionProvider`:
 
 ```python
 from pathlib import Path
@@ -106,37 +104,34 @@ result = provider.compute_action(
 action = result.action
 ```
 
-`ownship_state`와 `target_state`의 최소 0:9 항목은 README의 공개 상태 계약과
-같아야 합니다. 각속도를 제공할 수 있다면 9:12를 degree/s로 넣고, 시간은
-index 41에 second로 넣을 수 있습니다. 대회 adapter는 이 확장 상태를 causal하게
-만듭니다.
+At least entries 0:9 of `ownship_state` and `target_state` must follow the public state contract in the README.
+If angular rates are available, put them in 9:12 in deg/s; time can go in index 41 in seconds.
+The competition adapter builds this extended state causally.
 
-Episode 시작 시 `provider.reset()`을 호출하고 종료 시 `provider.close()`를
-반드시 호출하십시오.
+Call `provider.reset()` at the start of each episode and always call `provider.close()` at the end.
 
-## 설정 변경
+## Changing settings
 
-가장 자주 조정하는 값은 `configs/mpc.yaml`에 있습니다.
+The most frequently tuned values are in `configs/mpc.yaml`.
 
-| 항목 | 현재 값 | 의미 |
+| Key | Current value | Meaning |
 |---|---:|---|
-| `horizon_seconds` | 2.0 | 예측 길이 |
-| `knot_seconds` | 0.5 | action 유지 구간 |
-| `cem.candidates` | 48 | 반복당 후보 수 |
-| `cem.iterations` | 2 | CEM 갱신 횟수 |
-| `compute_budget_ms` | 80 | 계획시간 감시 기준 |
-| `policy_hz` | 10 | 새 계획 주기 |
-| `simulation_hz` | 60 | predictor/서버 주기 |
+| `horizon_seconds` | 2.0 | Prediction length |
+| `knot_seconds` | 0.5 | Action hold interval |
+| `cem.candidates` | 48 | Candidates per iteration |
+| `cem.iterations` | 2 | CEM updates |
+| `compute_budget_ms` | 80 | Planning-time monitoring threshold |
+| `policy_hz` | 10 | Replanning rate |
+| `simulation_hz` | 60 | Predictor/server rate |
 
-Horizon이나 knot 수를 늘리면 탐색 차원이 함께 커집니다. 후보 수를 그대로 둔
-채 horizon만 늘리는 것이 반드시 더 정확한 것은 아닙니다.
+Increasing the horizon or number of knots also increases the search dimension. Lengthening only the horizon while
+keeping the candidate count is not necessarily more accurate.
 
-## 공유 ZIP 다시 만들기
+## Rebuilding the share ZIP
 
 ```powershell
 python tools\package_team_share.py
 ```
 
-생성물은 `dist/Release_MPC_team_share.zip`입니다. Packager는 allow-list만
-포함하고 Baseline/공식 DLL, 로그, checkpoint, build cache가 들어가면 실패하게
-되어 있습니다.
+The output is `dist/Release_MPC_team_share.zip`. The packager includes only an allow-list and fails if baseline or
+official DLLs, logs, checkpoints or build caches would be included.

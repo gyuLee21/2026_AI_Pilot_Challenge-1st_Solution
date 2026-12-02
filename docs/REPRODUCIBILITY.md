@@ -1,63 +1,63 @@
-# 설치 · 실행 가이드
+# Setup and usage guide
 
-## 환경 단계
+## Environment levels
 
-| 단계 | 필요한 것 | 할 수 있는 것 |
+| Level | Requirements | What you can do |
 |---|---|---|
-| 1. 소스 검사 | Python 3.11, Git | 해시 · 실행기 · 저장 구조 테스트 (GPU · 가중치 · DLL 로드 없음) |
-| 2. CPU 정책 · 리그 테스트 | `requirements.txt` | 리그 상태 로직, 정책 추론 |
-| 3. CUDA 학습 | NVIDIA 드라이버, CUDA PyTorch(NVRTC 포함) | GPU 환경 · PPO 학습 |
-| 4. CPU 교전 평가 | Windows x64, 대회 DLL · CRT, 모델 파일 | 대회 시뮬레이터 기반 평가 |
-| 5. MPC · 제출 빌드 | Visual Studio 2022, CMake, PyInstaller | [MPC](../controllers/mpc/README.md) · [제출](../submission/README.md) 문서 참고 |
+| 1. Source checks | Python 3.11, Git | Hash, launcher and storage-layout tests (no GPU, weights or DLL loading) |
+| 2. CPU policy and league tests | `requirements.txt` | League-state logic, policy inference |
+| 3. CUDA training | NVIDIA driver, CUDA build of PyTorch (with NVRTC) | GPU environment and PPO training |
+| 4. CPU match evaluation | Windows x64, competition DLLs and CRT, model files | Evaluation on the competition simulator |
+| 5. MPC and submission builds | Visual Studio 2022, CMake, PyInstaller | See the [MPC](../controllers/mpc/README.md) and [submission](../submission/README.md) docs |
 
-`requirements.txt`는 의존성 범위입니다. PyTorch는 시스템에 맞는 CPU/CUDA 빌드를 따로 고르세요.
+`requirements.txt` lists dependency ranges. Pick the CPU or CUDA build of PyTorch that matches your system separately.
 
-## 설치
+## Installation
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 
-python scripts/prepare_runtime.py            # 대회 DLL 해시 검증만 수행
-python scripts/prepare_runtime.py --install  # artifacts/runtimes/competition 에 격리 설치
+python scripts/prepare_runtime.py            # only verifies the competition DLL hashes
+python scripts/prepare_runtime.py --install  # isolated install into artifacts/runtimes/competition
 ```
 
-설치 명령은 기존 파일과 내용이 다르면 덮어쓰지 않습니다. DLL 실행이나 CRT 설치는 하지 않습니다.
+The install command never overwrites an existing file whose contents differ. It does not run any DLL or install a CRT.
 
-## 학습 계보 선택
+## Choosing a training lineage
 
-| 계보 | 관측 | 선택 방법 |
+| Lineage | Observation | How to select |
 |---|---|---|
-| 루트 `cuda_fdm/` | 214D (Head-on 등) | 기본값 |
-| `research/competition_36500/` | 184D (최종 3-9) | `--runtime competition36500` |
+| Root `cuda_fdm/` | 214-D (Head-on, etc.) | default |
+| `research/competition_36500/` | 184-D (final 3-9) | `--runtime competition36500` |
 
-두 계보는 같은 이름의 모듈을 쓰지만 별도 인터프리터 · 작업 경로로 실행되어 한 프로세스에서 섞이지 않습니다.
-항상 `--dry-run`으로 명령을 확인한 뒤 실행하세요.
+The two lineages use modules with the same names but run in separate interpreters and working directories,
+so they never mix in one process. Always check the command with `--dry-run` first.
 
 ```powershell
 python scripts/train.py --runtime competition36500 --scenario three_nine --run-name my_run `
   --config configs/training/competition36500.example.json --dry-run
 ```
 
-예시 설정은 새 실험을 위한 것이며, 제출 가중치를 그대로 재현하지는 않습니다.
-과거 학습을 정확히 이어가려면 원본 체크포인트와 상대 archive · 실행 상태가 모두 필요합니다.
+The example configs are meant for new experiments and do not reproduce the submitted weights exactly.
+Continuing a past run exactly requires the original checkpoint, opponent archive and runtime state.
 
-## 평가
+## Evaluation
 
 ```powershell
 python scripts/evaluate.py --spec configs/evaluation/three_nine.local.json --output artifacts/evaluations/three_nine --validate-only
 ```
 
-모델 경로는 로컬 평가 spec에 지정합니다([예시](../configs/evaluation/README.md)).
-CPU/GPU 평가, 10Hz/60Hz 판단 주기는 서로 다른 조건이므로 결과를 따로 해석합니다.
-자세한 프로토콜은 [evaluation/README.md](../evaluation/README.md)를 참고하세요.
+Model paths go into a local evaluation spec ([example](../configs/evaluation/README.md)).
+CPU vs GPU evaluation and 10 Hz vs 60 Hz decision rates are different conditions; interpret their results separately.
+See [evaluation/README.md](../evaluation/README.md) for the full protocol.
 
-## 테스트
+## Tests
 
 ```powershell
 python -m unittest discover -s tests -v
 python -m unittest discover -s evaluation -p "test_*.py"
 ```
 
-일부 통합 테스트는 로컬 가중치나 빌드 도구가 있어야 실행됩니다.
+Some integration tests need local weights or build tools.

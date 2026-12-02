@@ -1,7 +1,7 @@
 """Read-only adapters for frozen submission bundles; no training imports/state changes."""
 import math
 import torch
-from claude_code.model import load_bundle
+from policy.model import load_bundle
 
 
 class Legacy184Bundle:

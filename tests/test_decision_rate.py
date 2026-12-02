@@ -23,7 +23,7 @@ def test_elapsed_time_and_hp_use_physical_seconds():
         r.observe(*states(tick/60))
         r.record_command([0, 0, 0, 1])
     assert r.rec.t_sec == pytest.approx(1.)
-    from claude_code.my_observation import damage_rate, METER_TO_FEET
+    from policy.my_observation import damage_rate, METER_TO_FEET
     assert r.rec.hp_tgt == pytest.approx(1-damage_rate(600*METER_TO_FEET, 0, 0), abs=1e-7)
 
 

@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import torch
 
-from claude_code.model import make_actor_critic, load_bundle, WEIGHTS_FILENAME
+from policy.model import make_actor_critic, load_bundle, WEIGHTS_FILENAME
 from cuda_fdm import gpu_ckpt_to_bundle as converter
 from cuda_fdm import mlp_size_search as manager
 from cuda_fdm.bundle_completion import complete_final_bundle, RECEIPT
@@ -34,7 +34,7 @@ class BundleCompletionTests(unittest.TestCase):
             self.assertEqual(label, "final-bundle")
             cfg = SimpleNamespace(ckpt=args[args.index("--ckpt")+1],
                 output_dir=args[args.index("--output-dir")+1],
-                observation_module="claude_code.my_observation", reward_module="claude_code.my_reward")
+                observation_module="policy.my_observation", reward_module="policy.my_reward")
             with patch.object(converter, "parse_args", return_value=cfg), contextlib.redirect_stdout(io.StringIO()):
                 converter.main()
         self.search = SimpleNamespace(folder=self.root, command=export)

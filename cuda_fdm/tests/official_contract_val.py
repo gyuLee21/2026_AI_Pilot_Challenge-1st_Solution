@@ -10,7 +10,7 @@ import torch
 
 from cuda_fdm import rl_env
 from cuda_fdm.ppo_gpu import PPOGPUTrainer, TRAINING_PROTOCOL
-from claude_code.my_observation import damage_rate
+from policy.my_observation import damage_rate
 
 
 RUNTIME = Path(__file__).resolve().parents[2]

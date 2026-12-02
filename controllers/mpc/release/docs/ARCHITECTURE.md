@@ -1,100 +1,97 @@
-# MPC 구조와 수학 계약
+# MPC architecture and mathematical contract
 
-## 전체 계층
+## Layers
 
-이 구현은 별도의 hand-coded lead/lag 전술 상태기를 두지 않습니다. 매 0.1초
-현재 상태에서 가능한 조종 시퀀스를 직접 평가하는 receding-horizon 구조입니다.
+There is no separate hand-coded lead/lag tactical state machine. Every 0.1 s, the controller directly evaluates
+candidate control sequences from the current state in a receding-horizon loop.
 
 ```text
 MPCCommandPolicy
-  └─ 공개 UDP packet → 내부 state와 causal angular-rate 추정
+  └─ public UDP packet → internal state and causal angular-rate estimate
 MPCActionProvider
-  ├─ 60 Hz 호출 중 10 Hz에서만 새 계획
-  └─ 직전 action을 중간 5 frame 동안 유지
+  ├─ called at 60 Hz, replans only at 10 Hz
+  └─ holds the previous action for the 5 frames in between
 TargetMotionPredictor
-  └─ 상대 velocity/acceleration/ground-track turn-rate 감쇠 외삽
+  └─ decaying extrapolation of opponent velocity/acceleration/ground-track turn rate
 MPCPlanner
-  ├─ 이전 CEM 분포를 0.1초 이동해 warm start
-  ├─ 대칭 Gaussian 후보 + 작은 일반 BFM maneuver library
-  └─ elite로 mean/std를 2회 갱신
+  ├─ warm start by shifting the previous CEM distribution by 0.1 s
+  ├─ symmetric Gaussian candidates + a small generic BFM maneuver library
+  └─ two mean/std updates from the elites
 NativePredictor
-  └─ 각 후보를 독립 6DoF 모델에서 60 Hz rollout
+  └─ 60 Hz rollout of each candidate in a standalone 6-DoF model
 ```
 
-## 좌표계
+## Frames
 
-위치와 world velocity는 NED를 사용합니다.
+Positions and world velocities use NED:
 
-- `N`: 북쪽 양수
-- `E`: 동쪽 양수
-- `D`: 아래쪽 양수
+- `N`: positive north
+- `E`: positive east
+- `D`: positive down
 
-패킷 velocity는 body frame입니다.
+Packet velocities are in the body frame:
 
-- body `x/u`: 기수 전방
-- body `y/v`: 오른쪽
-- body `z/w`: 아래쪽
+- body `x/u`: forward along the nose
+- body `y/v`: right
+- body `z/w`: down
 
-`src/mpc/transforms.py`가 Euler attitude로 body velocity를 NED velocity로
-변환합니다. 네트워크의 Euler 각도는 degree, 내부 각속도와 강체동역학은
-radian 단위를 사용합니다.
+`src/mpc/transforms.py` converts body velocity to NED velocity using the Euler attitude. Network Euler angles are in
+degrees; internal angular rates and rigid-body dynamics use radians.
 
-Euler wrap에서 `179° → -179°`가 거대한 각속도로 보이지 않도록 ownship과
-target의 `p/q/r`은 SO(3) relative rotation으로 추정합니다.
+So that a wrap from `179° → -179°` does not look like a huge angular rate, ownship and target `p/q/r` are estimated
+from the SO(3) relative rotation.
 
-## 상대 궤적 예측
+## Opponent trajectory prediction
 
-상대 예측은 현재와 직전 공개 표본만 사용합니다.
+The opponent prediction uses only the current and previous public samples.
 
-1. NED velocity 차분으로 acceleration을 추정하고 80 m/s²로 제한합니다.
-2. 수평 ground track의 wrapped heading 차분으로 turn rate를 추정하고
-   ±1.5 rad/s로 제한합니다.
-3. acceleration과 turn rate에 각각 저역통과 smoothing을 적용합니다.
-4. 미래로 갈수록 time constant 1.25 s / 1.5 s로 지수 감쇠합니다.
-5. 60 Hz로 2초 trajectory를 만듭니다.
+1. Estimate acceleration from the NED velocity difference and clip it to 80 m/s².
+2. Estimate the turn rate from the wrapped heading difference of the horizontal ground track and clip it to ±1.5 rad/s.
+3. Low-pass filter the acceleration and turn rate.
+4. Decay them exponentially into the future with time constants 1.25 s / 1.5 s.
+5. Build a 2 s trajectory at 60 Hz.
 
-상대 정책, 상대 controller, 미래 action은 읽거나 가정하지 않습니다.
+The opponent's policy, controller or future actions are neither read nor assumed.
 
-## CEM 최적화
+## CEM optimization
 
-Action 한 knot는 다음 4개입니다.
+One action knot has four values:
 
 ```text
 roll, pitch, rudder, throttle
 ```
 
-현재 설정은 0.5초 knot 4개이므로 후보 하나의 shape은 `[4, 4]`입니다.
-CEM은 48개 후보를 두 번 평가하고 상위 1/6로 mean과 std를 갱신합니다.
+With four 0.5 s knots, each candidate has shape `[4, 4]`. CEM evaluates 48 candidates twice and updates the mean and
+std from the top 1/6.
 
-무작위 후보는 `noise`와 `-noise`를 쌍으로 만들어 좌우 표본 편향을 줄입니다.
-추가로 다음과 같은 일반 후보만 넣습니다.
+Random candidates are drawn as `noise` / `-noise` pairs to reduce left/right sampling bias. Only the following generic
+candidates are added:
 
-- 직전 최적 mean
-- 직전 실제 action 유지
-- 수평 pull
-- 완화·감속
-- 좌우 대칭 bank-then-pull 세기 3종
+- the previous optimal mean
+- holding the previous actual action
+- a level pull
+- relax and decelerate
+- three strengths of a symmetric bank-then-pull
 
-특정 상대의 행동을 감지해 분기하는 후보는 없습니다.
+No candidate branches on detecting a particular opponent's behavior.
 
-## 독립 C++ predictor
+## Standalone C++ predictor
 
-`native/reduced_predictor`는 대회 DLL을 링크하거나 호출하지 않습니다.
+`native/reduced_predictor` does not link to or call the competition DLL. It implements on its own:
 
-- F-16 XML에서 생성한 aerodynamic force/moment 식과 표
-- 질량·관성·형상 계수
-- F100 추력 표
+- aerodynamic force/moment equations and tables generated from the F-16 XML
+- mass, inertia and geometry coefficients
+- F100 thrust tables
 - ISA atmosphere
 - quaternion rigid-body dynamics
 - midpoint integration
-- FCS PID/actuator/engine spool 근사
+- FCS PID/actuator/engine-spool approximation
 
-를 자체 구현합니다. XML 두 파일은 계수의 provenance 확인과 runtime asset
-계약을 위해 함께 둡니다.
+The two XML files are kept alongside to document the provenance of the coefficients and the runtime-asset contract.
 
-## Cost 함수
+## Cost function
 
-각 60 Hz 예측 step의 utility는 개념적으로 다음과 같습니다.
+Conceptually, the utility of each 60 Hz prediction step is:
 
 ```text
 dt × (
@@ -113,25 +110,23 @@ dt × (
 - control_slew
 ```
 
-Horizon 마지막에는 attack, control-zone, nose advantage, closure, threat를
-조합한 terminal geometry를 더합니다.
+At the end of the horizon a terminal geometry term combining attack, control zone, nose advantage, closure and threat is added.
 
-핵심 항의 의미는 다음과 같습니다.
+Meaning of the main terms:
 
-- `attack_geometry`: ATA 0°가 유일한 최대인 smooth potential
-- `control_zone`: 작은 ATA와 현재 phase의 유효 사거리 안쪽을 동시에 선호
-- `nose_advantage`: `enemy ATA - own ATA`의 상대 우위
-- `threat_geometry`: 상대 ATA가 작고 12,000 ft 안쪽일수록 큰 위험
-- `closure`: 원거리 접근, 근거리 약 20 m/s closure 선호
-- `overshoot`: 1,800 ft 안에서 과도한 closure 억제
-- `ground/envelope`: 저고도, sink, 저속·과속, 큰 AoA·beta 억제
+- `attack_geometry`: a smooth potential whose unique maximum is ATA 0°
+- `control_zone`: prefers a small ATA and being inside the effective range of the current phase at the same time
+- `nose_advantage`: relative advantage `enemy ATA - own ATA`
+- `threat_geometry`: larger risk the smaller the enemy ATA and the closer than 12,000 ft
+- `closure`: prefers closing at long range and about 20 m/s closure at short range
+- `overshoot`: suppresses excessive closure inside 1,800 ft
+- `ground/envelope`: suppresses low altitude, sink, low/high speed, large AoA and sideslip
 
-정확한 식은 `reduced_predictor.cpp`의 `damageRate`, `attackPotential`,
-`threatPotential`, `controlZonePotential`, `closureUtility`, `scoreStep`,
-`terminalScore`에 있습니다.
+The exact equations are in `damageRate`, `attackPotential`, `threatPotential`, `controlZonePotential`,
+`closureUtility`, `scoreStep` and `terminalScore` in `reduced_predictor.cpp`.
 
-## 적용과 fallback
+## Application and fallback
 
-최고 후보의 첫 knot 명령만 0.1초 적용하고 다시 계획합니다. Native 계산이
-실패하거나 action이 non-finite이면 직전 유효 action을 유지하며
-`PlanResult.fallback=True`를 기록합니다. 정상 검증에서는 fallback이 0회였습니다.
+Only the first knot of the best candidate is applied for 0.1 s before replanning. If the native computation fails or an
+action is non-finite, the last valid action is held and `PlanResult.fallback=True` is recorded. There were zero fallbacks
+in the normal validation runs.

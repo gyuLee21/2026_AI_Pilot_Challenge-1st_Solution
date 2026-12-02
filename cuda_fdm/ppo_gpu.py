@@ -15,7 +15,7 @@ At rollout boundaries a finite check rejects invalid physics/training data.
   - **행동공간** = **discrete**: 4채널(roll/pitch/rudder/throttle) × num_bins(기본 21) 균등격자
     linspace(-1,1,21), 채널별 독립 Categorical(model.MLPDiscreteActorCritic 과 동일). 정책 raw
     action(∈[-1,1]^4)→서버 command 변환은 throttle 만 [-1,1]→[0,1](0.5z+0.5), 나머지는 그대로
-    (claude_code.action_provider.policy_action_to_command 과 동일). CUDA FCS 는 throttle∈[0,1]
+    (policy.action_provider.policy_action_to_command 과 동일). CUDA FCS 는 throttle∈[0,1]
     (thr_pos=2·c_thr, 0.8→afterburner), roll/pitch/rudder∈[-1,1].
   - **초기 상태 분포** = STANDARD_ENV_CONFIG(시나리오 A/B, 고도 2000~30000ft, 속도 200~300m/s).
   - **action_repeat** = step_ratio 6(substeps=6).
@@ -57,7 +57,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from claude_code.model import GRUDiscreteActorCritic, MLPDiscreteActorCritic
+from policy.model import GRUDiscreteActorCritic, MLPDiscreteActorCritic
 from cuda_fdm.finite_checks import require_finite, require_finite_training_stats
 from cuda_fdm.future_aux import (AUX_DIM, AUX_FEATURE_DIM, AUX_POS_SCALE_M, AUX_PROTOCOL,
                                  AUX_CONTRACT, build_future_labels, auxiliary_error)

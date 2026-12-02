@@ -15,7 +15,7 @@ import torch
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(HERE.parents[2]))
-sys.path.insert(0, str(HERE.parents[2] / "claude_code"))
+sys.path.insert(0, str(HERE.parents[2] / "policy"))
 
 from cuda_fdm.rl_env import GpuDogfightVecEnv
 from cuda_fdm import obs_reward as OR

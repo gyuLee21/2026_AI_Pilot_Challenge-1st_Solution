@@ -42,7 +42,7 @@ def play(task):
     folder = Path(folder)
     native.setup()
     import numpy as np
-    from claude_code.env_utils import make_env
+    from policy.env_utils import make_env
     own = provider(a, folder/'left')
     opponent = provider(b, folder/'right')
     env = make_env(overrides=dict(target_mode='fixed', ownship_control_mode='rl',
@@ -151,7 +151,7 @@ def main():
                     fdm_wrapper_sha256=sha(native.RUNTIME/'FighterSim.py'),
                     cutoff_bridge_sha256=sha(native.RUNTIME/'cutoff_udp_provider.py'),
                     fdm_dll_sha256=sha(native.RUNTIME/'JSBSimAIPLib.dll'),
-                    observation_sha256=sha(native.ROOT/'claude_code/my_observation.py'))
+                    observation_sha256=sha(native.ROOT/'policy/my_observation.py'))
     if (out/'manifest.json').exists() and json.loads((out/'manifest.json').read_text()) != identity:
         raise ValueError('immutable manifest mismatch')
     save_json(out/'manifest.json', identity)

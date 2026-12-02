@@ -29,7 +29,7 @@ def initial_bank(rows):
     import native_baselines as native
     cwd=os.getcwd()
     native.setup()
-    from claude_code.env_utils import make_env
+    from policy.env_utils import make_env
     env=make_env(overrides=dict(target_mode='fixed',ownship_control_mode='rl',
         step_ratio=6,max_engage_time=200.,episode_step_limit=2001,min_altitude=304.8,
         randomize_start_side=False,scenario_b_prob=0.),runner_index='transfer_ic')
@@ -58,7 +58,7 @@ def gpu(smoke=False):
     from cuda_fdm.rl_env import GpuDogfightVecEnv
     from cuda_fdm.search_eval import load_policy
     from cuda_fdm.ppo_gpu import action_to_env
-    from junhwa_policy import load_junhwa_policy
+    from teammate_actor import load_teammate_actor
     from policy_io import load_bundle_policy
     torch.set_num_threads(1)
     out=OUT/('gpu_smoke' if smoke else 'gpu')
@@ -75,7 +75,7 @@ def gpu(smoke=False):
         runner_sha256=sha(__file__),note='Same requested IC; DLL may expose one initialized physics tick.'))
     models={}
     for m in spec['models']:
-        if m['kind']=='junhwa_actor': pair=load_junhwa_policy(m['path'],'cuda')
+        if m['kind']=='junhwa_actor': pair=load_teammate_actor(m['path'],'cuda')
         elif m['kind']=='legacy184_bundle': pair=load_bundle_policy(m['path'],'cuda',m['legacy_min_altitude_m'])
         else: pair=load_policy(m['path'],'cuda')
         models[m['name']]=(pair,m['kind'])

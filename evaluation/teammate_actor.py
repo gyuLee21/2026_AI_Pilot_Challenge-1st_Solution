@@ -1,4 +1,4 @@
-"""Frozen Junhwa actor adapter; assumes the shared 214D observation/action contract.
+"""Frozen adapter for actors trained by a teammate (MLP/GRU, 4 categorical heads); assumes the shared 214D observation/action contract.
 
 Checkpoint shapes establish architecture, not observation semantics. Inference is
 Linear/Tanh body -> optional GRUCell -> four categorical action heads. Original
@@ -8,7 +8,7 @@ import torch
 from torch import nn
 
 
-class JunhwaPolicy(nn.Module):
+class TeammateActorPolicy(nn.Module):
     def __init__(self, checkpoint):
         super().__init__()
         cfg, weights = checkpoint['cfg'], checkpoint['model']
@@ -70,7 +70,7 @@ class JunhwaPolicy(nn.Module):
         return self.actor_logits(x).reshape(-1, 4, self.num_bins).argmax(-1), state
 
 
-def load_junhwa_policy(path, device='cuda'):
+def load_teammate_actor(path, device='cuda'):
     # Never deserialize executable custom objects from teammates' checkpoints.
     checkpoint = torch.load(path, map_location='cpu', weights_only=True, mmap=True)
-    return JunhwaPolicy(checkpoint).to(device), None
+    return TeammateActorPolicy(checkpoint).to(device), None

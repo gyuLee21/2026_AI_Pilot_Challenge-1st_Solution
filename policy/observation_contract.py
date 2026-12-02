@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from claude_code import my_observation as MO
+from policy import my_observation as MO
 
 CUDA_OBSERVATION_CONTRACT = "cuda_claude164r_command_poststep_v1"
 
@@ -21,9 +21,9 @@ def uses_cuda_observation_contract(metadata):
     enabled = (contract == CUDA_OBSERVATION_CONTRACT or
                metadata.get("trainer") == "cuda_fdm.PPOGPUTrainer")
     if enabled:
-        if (metadata.get("observation_module") != "claude_code.my_observation" or
+        if (metadata.get("observation_module") not in ("policy.my_observation", "claude_code.my_observation") or
                 int(metadata.get("observation_size", 0)) != MO.OBSERVATION_SIZE):
-            raise ValueError("CUDA observation contract requires claude_code.my_observation / 214D")
+            raise ValueError("CUDA observation contract requires policy.my_observation / 214D")
         if (float(metadata.get("policy_hz", 10)) != 10. or
                 int(metadata.get("action_repeat", 6)) != 6):
             raise ValueError("CUDA observation contract currently requires 10Hz / action_repeat=6")

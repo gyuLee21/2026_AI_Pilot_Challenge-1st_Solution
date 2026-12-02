@@ -116,9 +116,9 @@ def sources():
         "cuda_fdm/gpu_env.py", "cuda_fdm/ic.py", "cuda_fdm/obs_reward.py",
         "cuda_fdm/tests/cuda_rt.py", "cuda_fdm/tests/mlp_search_preflight.py",
         "cuda_fdm/tests/mlp_size_search_val.py", "cuda_fdm/tests/integrity_cpu_suite.py",
-        "claude_code/model.py", "claude_code/my_reward.py", "claude_code/my_observation.py",
-        "claude_code/observation_contract.py", "claude_code/action_provider.py",
-        "claude_code/altguard_provider.py", "claude_code/altblend_provider.py",
+        "policy/model.py", "policy/my_reward.py", "policy/my_observation.py",
+        "policy/observation_contract.py", "policy/action_provider.py",
+        "policy/altguard_provider.py", "policy/altblend_provider.py",
         "src/dogfight/unreal/policies.py", "src/dogfight/envs/termination.py",
     ]
     paths += [str(p.relative_to(ROOT)).replace("\\", "/")

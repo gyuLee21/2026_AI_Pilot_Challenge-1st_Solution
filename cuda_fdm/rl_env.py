@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from cuda_fdm.gpu_env import GpuDogfight, OBS, STATE_N, OBS_N
 from cuda_fdm.obs_reward import BatchObsReward, OBS_SIZE
-from claude_code.my_reward import MY_REWARD_CONFIG
+from policy.my_reward import MY_REWARD_CONFIG
 from cuda_fdm.finite_checks import require_finite
 from cuda_fdm.reward_modes import validate_reward_mode
 from dogfight.envs.termination import time_limit_reached

@@ -10,7 +10,7 @@ import numpy as np
 import torch
 
 from GeoMathUtil import GeometryInfo
-from claude_code import my_reward as MR
+from policy import my_reward as MR
 from cuda_fdm.obs_reward import BatchObsReward
 from cuda_fdm.reward_modes import (REWARD_CONTRACT, scheduled_exploiter_mode,
                                    log_altitude, validate_reward_mode)

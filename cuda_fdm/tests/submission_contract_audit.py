@@ -26,9 +26,9 @@ for entry in (ROOT, ROOT / "src"):
     if str(entry) not in sys.path:
         sys.path.insert(0, str(entry))
 
-from claude_code import my_observation as MO
-from claude_code.action_provider import MLPActionProvider
-from claude_code.model import (
+from policy import my_observation as MO
+from policy.action_provider import MLPActionProvider
+from policy.model import (
     discrete_indices_to_continuous,
     make_obs_normalizer,
     policy_action_to_command,
@@ -169,7 +169,7 @@ def throttle_grid_probe(normalize):
 def audit(bundle_dir, count=96):
     torch.set_num_threads(1)
     provider = CapturingProvider(bundle_dir, device="cpu", stochastic=False, debug_obs=False)
-    assert provider.metadata.get("observation_module") == "claude_code.my_observation"
+    assert provider.metadata.get("observation_module") == "policy.my_observation"
     hook = load_observation_hook(provider.metadata["observation_module"])
     policy = ProviderCommandPolicy(provider, observation_mode=hook["mode"],
                                    observation_fn=hook["build_observation"], action_repeat=6)

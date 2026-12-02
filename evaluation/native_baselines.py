@@ -21,8 +21,8 @@ BASELINES=('hard_deck_dive','release_mpc','cutoff','cutoff_10hz','Shin_BT_best',
 def setup():
     # Use the current 214D observation implementation with the official CPU FDM.
     sys.path.insert(0,str(ROOT))
-    import claude_code
-    claude_code.__path__.append(str(RUNTIME/'claude_code'))
+    import policy
+    policy.__path__.append(str(RUNTIME/'policy'))
     sys.path.extend([str(RUNTIME),str(RUNTIME/'src')])
     os.environ['AIP_RULE_XML']=str(ROOT/'artifacts/models/bt/vertical_deck_dive_ver01/Rule_vertical_deck_dive_ver01.xml')
     os.chdir(RUNTIME)
@@ -33,9 +33,9 @@ def setup():
 def load_actor(model):
     import torch
     from cuda_fdm.search_eval import load_policy
-    from junhwa_policy import load_junhwa_policy
+    from teammate_actor import load_teammate_actor
     if model['kind']=='junhwa_actor':
-        return load_junhwa_policy(model['path'],'cpu')
+        return load_teammate_actor(model['path'],'cpu')
     if model.get('config_from'):
         checkpoint=torch.load(model['path'],map_location='cpu',weights_only=False,mmap=True)
         template=torch.load(model['config_from'],map_location='cpu',weights_only=False,mmap=True)
@@ -50,7 +50,7 @@ def rl_provider(model):
     import numpy as np
     import torch
     from dogfight.ai.action_provider import ActionProvider,ActionResult
-    from claude_code.my_observation import StateReconstructor,build_observation,OBSERVATION_SIZE
+    from policy.my_observation import StateReconstructor,build_observation,OBSERVATION_SIZE
     from GeoMathUtil import GeometryInfo
     from cuda_fdm.ppo_gpu import action_to_env
     actor,norm=load_actor(model)
@@ -148,7 +148,7 @@ def play(task):
     output=Path(output)
     setup()
     import numpy as np
-    from claude_code.env_utils import make_env
+    from policy.env_utils import make_env
     from tournament import save_json
     own=rl_provider(model)
     opponent=audited_provider(baseline_provider(baseline,output))
@@ -220,8 +220,8 @@ def main():
     baselines=[args.baseline] if args.baseline else BASELINES
     identity=dict(rl_manifest=manifest,baselines=list(baselines),cpu_runner_sha256=sha(__file__),
                   games=2 if args.smoke else 50,seconds=2. if args.smoke else 200.)
-    sources=[ROOT/'claude_code/my_observation.py',RUNTIME/'JSBSimAIPLib.dll',
-             RUNTIME/'claude_code/env_utils.py',RUNTIME/'src/dogfight/ai/bt_action_provider.py',
+    sources=[ROOT/'policy/my_observation.py',RUNTIME/'JSBSimAIPLib.dll',
+             RUNTIME/'policy/env_utils.py',RUNTIME/'src/dogfight/ai/bt_action_provider.py',
              RUNTIME/'cutoff_udp_provider.py',
              ROOT/'artifacts/models/bt/vertical_deck_dive_ver01/AIP_vertical_deck_dive_ver01_release_target.dll',
              ROOT/'artifacts/models/bt/vertical_deck_dive_ver01/Rule_vertical_deck_dive_ver01.xml',

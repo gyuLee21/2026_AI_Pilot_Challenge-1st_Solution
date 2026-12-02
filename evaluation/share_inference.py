@@ -6,14 +6,14 @@ import torch
 
 ROOT = Path(__file__).resolve().parent
 sys.path[:0] = [str(ROOT), str(ROOT/'src')]
-from frozen_actor import JunhwaPolicy
+from frozen_actor import TeammateActorPolicy
 
 
 class Policy:
     def __init__(self, path=None, device='cpu'):
         self.device = torch.device(device)
         self.checkpoint = torch.load(path or ROOT/'model.pt', map_location='cpu', weights_only=True)
-        self.model = JunhwaPolicy(self.checkpoint).to(self.device).eval()
+        self.model = TeammateActorPolicy(self.checkpoint).to(self.device).eval()
 
     def initial_state(self, batch_size=1):
         return self.model.initial_state(batch_size, self.device)
@@ -42,7 +42,7 @@ class Policy:
 class FlightPolicy:
     """Single-aircraft 10 Hz adapter, using the bundled CUDA observation contract."""
     def __init__(self, path=None, device='cpu'):
-        from claude_code.observation_contract import CUDAObservationState
+        from policy.observation_contract import CUDAObservationState
         self.policy = Policy(path,device)
         self.observation = CUDAObservationState()
         self.reset()

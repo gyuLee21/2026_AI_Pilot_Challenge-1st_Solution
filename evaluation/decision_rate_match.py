@@ -27,7 +27,7 @@ def play(task):
     import native_baselines as native
     native.setup()
     import numpy as np
-    from claude_code.env_utils import make_env
+    from policy.env_utils import make_env
     from submission.decision_rate import DecisionRateProvider
     from submission.frozen_policy import load
     a=DecisionRateProvider(load(left['path']),None,left['hz'])
@@ -95,7 +95,7 @@ def main():
         seconds=2 if args.smoke else 200,headon_distance_m=5539,action_mode='argmax',
         observation='60Hz physical integration; derivatives/history over 0.1s',
         source_hashes={p:hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in
-            ['submission/decision_rate.py','submission/frozen_policy.py','evaluation/decision_rate_match.py','claude_code/my_observation.py']})
+            ['submission/decision_rate.py','submission/frozen_policy.py','evaluation/decision_rate_match.py','policy/my_observation.py']})
     if (out/'manifest.json').exists() and json.loads((out/'manifest.json').read_text(encoding='utf-8'))!=json.loads(json.dumps(manifest)):
         raise ValueError('manifest changed; use new output directory')
     save(out/'manifest.json',manifest)

@@ -5,8 +5,8 @@
   ├── metadata.json          # 관측 모드, 구조 메타, throttle 변환 규칙
   └── policy_weights.pkl.gz  # gzip 압축된 정책 state_dict
 
-원본 RLlib 번들은 RLModule state 를 담지만, claude_code 번들은 아래
-`MLPActorCritic.state_dict()` 를 담는다. claude_code/submission.py 가 이
+원본 RLlib 번들은 RLModule state 를 담지만, policy 번들은 아래
+`MLPActorCritic.state_dict()` 를 담는다. policy/submission.py 가 이
 형식을 직접 읽으므로 대결 서버 연결에는 RLlib 가 전혀 필요 없다.
 """
 from __future__ import annotations
@@ -491,7 +491,7 @@ class MLPDiscreteActor(nn.Module):
 
     MLPDiscreteActorCritic 과 동일한 정책 구조(채널 act_dim 개 × num_bins 카테고리,
     채널별 독립 softmax)를 갖지만 critic(가치망)이 없다. REDQ 트랙은 Q 앙상블을 별도
-    모듈(claude_code.redq.networks)로 관리하므로 정책 번들에는 actor 만 담는다.
+    모듈(policy.redq.networks)로 관리하므로 정책 번들에는 actor 만 담는다.
 
     추론 계약(act_deterministic / act_stochastic / num_bins)은 MLPDiscreteActorCritic
     과 동일해서, 기존 MLPActionProvider / load_bundle 이 그대로 이 actor 를 로드·구동한다.
@@ -626,7 +626,7 @@ def save_bundle(
         model_meta["gru_size"] = model.gru_size
         model_meta["encoder_depth"] = model.encoder_depth
     metadata = {
-        "framework": "claude_code_ppo",
+        "framework": "aipilot_ppo",
         "algorithm": "PPO",
         "observation_mode": "tactical16",
         "observation_size": model.obs_dim,

@@ -158,7 +158,7 @@ def main():
         pairs=[[CANDIDATES[0],b] for b in OPPONENTS]+[[a,OPPONENTS[0]] for a in CANDIDATES[1:]]
     games=2 if args.smoke else 100;chunk=2 if args.smoke else 10
     files=[Path(__file__),ROOT/'evaluation/native_matchups.py',ROOT/'evaluation/native_baselines.py',
-           native.RUNTIME/'FighterSim.py',native.RUNTIME/'JSBSimAIPLib.dll',ROOT/'claude_code/my_observation.py',
+           native.RUNTIME/'FighterSim.py',native.RUNTIME/'JSBSimAIPLib.dll',ROOT/'policy/my_observation.py',
            native.RUNTIME/'src/dogfight/envs/single_agent_env.py',
            native.RUNTIME/'src/dogfight/envs/termination.py',
            ROOT/'evaluation/high_rate_provider.py',ROOT/'submission/decision_rate.py',

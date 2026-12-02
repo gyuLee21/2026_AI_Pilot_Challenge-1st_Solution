@@ -32,7 +32,7 @@ command, state = p.act(raw_obs_214, state, episode_start=[True])
 
 ## 반드시 일치시킬 것
 
-1. **관측**: 입력은 214D이며 순서·단위·history가 중요합니다. 동봉 `claude_code/my_observation.py`가 기준입니다. 이미 feature 단위로 스케일된 **추가 running 정규화 전**의 관측을 `Policy.act()`에 넣습니다. 차원만 같은 임의 관측은 호환되지 않습니다.
+1. **관측**: 입력은 214D이며 순서·단위·history가 중요합니다. 동봉 `policy/my_observation.py`가 기준입니다. 이미 feature 단위로 스케일된 **추가 running 정규화 전**의 관측을 `Policy.act()`에 넣습니다. 차원만 같은 임의 관측은 호환되지 않습니다.
 2. **정규화**: 어댑터가 `clip((obs-mean)/sqrt(var+1e-8), -10, 10)`을 한 번 적용합니다. 모델별 저장 통계를 그대로 고정하고, 평가 중 갱신하거나 다른 모델의 통계로 대체하지 마세요. 외부에서 다시 정규화하면 이중 적용됩니다.
 3. **행동**: Tanh 네트워크, 4개 채널 × 21개 bin을 각각 argmax로 선택합니다. roll/pitch/rudder는 [-1,1], throttle은 [0,1]로 변환해 반환합니다. 반환값을 다시 bin으로 해석하거나 throttle을 재변환하지 마세요.
 4. **시간/상태**: 정책은 10Hz(0.1초). 60Hz 시뮬레이터라면 6프레임 유지하며, 이미 10Hz인 평가기에는 추가 repeat가 없습니다. 에피소드마다 관측 history·HP/fuel/time 복원 상태와 GRU hidden state를 초기화합니다. GRU 모델은 각 비행기·배치 lane별 hidden state를 유지해야 합니다.
