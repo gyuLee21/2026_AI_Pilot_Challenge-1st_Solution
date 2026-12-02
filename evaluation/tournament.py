@@ -78,7 +78,7 @@ def prepare(spec_path, runtime=RUNTIME):
                 evaluator_sha256=sha(runtime/'cuda_fdm/search_eval.py'),
                 runner_sha256=sha(Path(__file__)),
                 policy_adapter_sha256=sha(Path(__file__).with_name('policy_io.py')),
-                junhwa_adapter_sha256=sha(Path(__file__).with_name('junhwa_policy.py')),
+                teammate_adapter_sha256=sha(Path(__file__).with_name('teammate_actor.py')),
                 environment_sha256=sha(runtime/'cuda_fdm/rl_env.py'))
 
 def selected_pairs(manifest):
@@ -188,8 +188,8 @@ def main():
     for index,m in enumerate(manifest['models']):
         path=Path(m['path'])
         if m['kind']=='junhwa_actor':
-            from junhwa_policy import load_junhwa_policy
-            policies.append(load_junhwa_policy(path,'cuda'))
+            from teammate_actor import load_teammate_actor
+            policies.append(load_teammate_actor(path,'cuda'))
             continue
         if m['kind']=='legacy184_bundle':
             policies.append(load_bundle_policy(path,'cuda',m['legacy_min_altitude_m']))

@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """CUDA(GPU) PPO 체크포인트(.pt) → 제출용 2-파일 번들(metadata.json + policy_weights.pkl.gz).
 
-cuda_fdm/train_gpu.py 가 저장하는 체크포인트(PPOGPUTrainer.save)는 claude_code 의
+cuda_fdm/train_gpu.py 가 저장하는 체크포인트(PPOGPUTrainer.save)는 policy 의
 snapshot 포맷과 두 군데가 다르다:
 
   ① 컨테이너: {"model","actor_opt","critic_opt","norm","pool","cfg",...} 로,
-     claude_code.evaluation.load_snapshot 이 기대하는 {"state_dict","model_kwargs","obs_rms"}
+     policy.evaluation.load_snapshot 이 기대하는 {"state_dict","model_kwargs","obs_rms"}
      와 키가 다르다 → snapshot_to_bundle.py 로 바로 못 읽는다.
   ② state_dict 키 이름: CUDA ActorCritic 은 body(Sequential)+head(단독 Linear)로 분리돼
      `actor_body.*`/`actor_logits`/`critic_body.*`/`critic_head` 를 쓰고, 제출용
@@ -36,8 +36,8 @@ for _p in (ROOT, ROOT / "src"):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from claude_code.model import make_actor_critic, save_bundle
-from claude_code.observation_contract import CUDA_OBSERVATION_CONTRACT
+from policy.model import make_actor_critic, save_bundle
+from policy.observation_contract import CUDA_OBSERVATION_CONTRACT
 from cuda_fdm.finite_checks import require_finite
 from cuda_fdm.future_aux import inference_state_dict
 
@@ -94,7 +94,8 @@ def _detect_obs_mode(observation_module: str) -> str:
     except Exception:
         try:
             import importlib
-            m = importlib.import_module(observation_module)
+            from dogfight.ai.student_hooks import resolve_module_name
+            m = importlib.import_module(resolve_module_name(observation_module))
             return getattr(m, "OBSERVATION_MODE", "claude164r")
         except Exception:
             return "claude164r"
@@ -104,9 +105,9 @@ def parse_args():
     p = argparse.ArgumentParser(description="CUDA PPO 체크포인트(.pt) → 제출 번들 변환")
     p.add_argument("--ckpt", required=True, help="변환할 CUDA 체크포인트(.pt) 경로")
     p.add_argument("--output-dir", required=True, help="번들 저장 디렉토리")
-    p.add_argument("--observation-module", default="claude_code.my_observation",
+    p.add_argument("--observation-module", default="policy.my_observation",
                    help="학습 때 쓴 관측 모듈 경로(메타 기록; 추론이 동일 관측 재구성)")
-    p.add_argument("--reward-module", default="claude_code.my_reward",
+    p.add_argument("--reward-module", default="policy.my_reward",
                    help="학습 때 쓴 보상 모듈 경로(메타 기록용)")
     return p.parse_args()
 
@@ -129,7 +130,7 @@ def main():
     # Auxiliary heads teach the shared trunk but are never deployed. Strip only
     # the declared four tensors; unexpected/missing keys still fail strict load.
     cuda_sd = inference_state_dict(cuda_sd, enabled=bool(cfg.get("aux_pred", False)))
-    if args.observation_module != "claude_code.my_observation":
+    if args.observation_module != "policy.my_observation":
         raise ValueError("CUDA bundle export supports only the actual 214D training observation contract")
 
     # 구조 파라미터: 새 CUDA 경로는 CPU/제출용 GRU와 state_dict 이름까지 동일하다.
@@ -163,7 +164,7 @@ def main():
                               encoder_depth=int(cfg.get("encoder_depth", 2)))
     model.load_state_dict(remapped, strict=True)   # strict → 키/shape 완전 일치 검증(불일치 시 예외)
     model.eval()
-    # 2026-09-04: 184 -> 214 (own/tgt 선가속도 30dim 추가, claude_code/my_observation.py).
+    # 2026-09-04: 184 -> 214 (own/tgt 선가속도 30dim 추가, policy/my_observation.py).
     if obs_dim != 214 or act_dim != 4:
         raise ValueError("CUDA submission contract requires 214 observations and 4 controls")
 

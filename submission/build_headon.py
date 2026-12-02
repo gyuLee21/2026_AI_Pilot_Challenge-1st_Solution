@@ -30,13 +30,13 @@ def main():
     shutil.copy2(args.payload, staging/payload_name)
     # Package only the UDP/inference modules. Empty package initializers avoid
     # importing the training package's BT/RLlib convenience exports.
-    for package in ['submission', 'claude_code', 'dogfight', 'dogfight/ai',
+    for package in ['submission', 'policy', 'dogfight', 'dogfight/ai',
                     'dogfight/unreal', 'dogfight/envs', 'dogfight/sim']:
         folder = staging/package
         folder.mkdir(parents=True, exist_ok=True)
         (folder/'__init__.py').write_text('', encoding='utf-8')
     module_paths = ['submission/headon_client.py', 'submission/decision_rate.py',
-                    'submission/frozen_policy.py', 'claude_code/my_observation.py',
+                    'submission/frozen_policy.py', 'policy/my_observation.py',
                     'GeoMathUtil.py', 'src/dogfight/ai/action_provider.py',
                     'src/dogfight/unreal/client.py', 'src/dogfight/unreal/protocol.py',
                     'src/dogfight/envs/observation.py', 'src/dogfight/sim/state_schema.py']

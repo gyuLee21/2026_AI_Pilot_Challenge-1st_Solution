@@ -8,7 +8,7 @@ import torch
 from cuda_fdm.finite_checks import require_finite, record_integrity_failure
 from cuda_fdm.obs_reward import BatchObsReward
 from cuda_fdm.rl_env import GpuDogfightVecEnv
-from claude_code.my_reward import MY_REWARD_CONFIG
+from policy.my_reward import MY_REWARD_CONFIG
 
 
 @torch.no_grad()

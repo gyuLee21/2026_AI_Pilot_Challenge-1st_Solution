@@ -11,7 +11,7 @@ RECEIPT = "completion_receipt.json"
 
 
 def complete_final_bundle(search, selected, iteration=20000):
-    from claude_code.model import METADATA_FILENAME, WEIGHTS_FILENAME, load_bundle
+    from policy.model import METADATA_FILENAME, WEIGHTS_FILENAME, load_bundle
     from cuda_fdm.finite_checks import require_finite
     from cuda_fdm.mlp_size_search import freeze_json, lock_file, read_json, sha
 

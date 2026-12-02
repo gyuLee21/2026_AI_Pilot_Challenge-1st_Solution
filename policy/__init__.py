@@ -1,4 +1,4 @@
-"""claude_code: 독립형 PPO 학습 + 제출 패키지.
+"""policy: 독립형 PPO 학습 + 제출 패키지.
 
 원본 프레임워크(train_rllib.py / RLlib)와 *완전히 동일한* DogFight 환경
 (`DogFightWrapper`)을 그대로 사용하되, RLlib 의존성 없이 순수 PyTorch로

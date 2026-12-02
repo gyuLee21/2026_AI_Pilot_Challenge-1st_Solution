@@ -51,7 +51,7 @@ def run(output):
         tr.save(path)
         bundle = output / f"{name}_bundle"
         convert_bundle(path, bundle)
-        from claude_code.action_provider import MLPActionProvider
+        from policy.action_provider import MLPActionProvider
         provider = MLPActionProvider(bundle, stochastic=False, debug_obs=False)
         x = torch.randn(128, 184, generator=torch.Generator().manual_seed(4121))
         with torch.no_grad():

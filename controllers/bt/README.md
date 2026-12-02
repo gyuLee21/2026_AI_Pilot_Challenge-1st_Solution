@@ -1,17 +1,17 @@
 # Behavior-tree controllers
 
-`aip_dcs/BehaviorTree/BT_Content/`는 기존 AIP_DCS 프로젝트의 커스텀 노드 소스입니다.
+`aip_dcs/BehaviorTree/BT_Content/` contains the custom node sources from the team's AIP_DCS project.
 
-- `Competition/`: 위협·교전 기하 조건과 기동 선택
-- `BlackBoard/`: 관측 및 기동 상태 공유
-- `Decorator/`, `Service/`, `Task/`: 조건 검사, 상태 갱신, 실행 노드
-- `Functions.*`: 공통 BT 계산
+- `Competition/`: threat and engagement-geometry conditions, maneuver selection
+- `BlackBoard/`: shared observation and maneuver state
+- `Decorator/`, `Service/`, `Task/`: condition checks, state updates, action nodes
+- `Functions.*`: shared BT computations
 
-이 폴더는 **독립 실행 프로그램이 아닌 SDK 소스 overlay**입니다.
-원본 SDK의 같은 상대 경로에 적용해 AIP_DCS 프로젝트에서 빌드합니다.
-BehaviorTree.CPP 헤더/구현, Geometry, 프로젝트 파일 등 원본 의존성이 별도로 필요합니다.
+This folder is **a source overlay for the SDK, not a standalone program**.
+Apply it at the same relative path in the original SDK and build it inside the AIP_DCS project.
+Original dependencies such as BehaviorTree.CPP headers/implementation, Geometry and project files are required separately.
 
-대회 SDK 전체나 다른 팀의 BT DLL을 복제하지 않았습니다.
-테스트 상대 바이너리/XML은 로컬 `artifacts/models/bt/`에서 따로 관리합니다.
-폴더명만으로 특정 DLL이 이 소스에서 만들어졌다고 단정하지 마세요.
-기반 SDK와 커스텀 수정 코드가 함께 있으므로 SDK 원본의 권리 조건을 따릅니다.
+Neither the full competition SDK nor other teams' BT DLLs are copied here.
+Opponent binaries/XML for testing are managed locally under `artifacts/models/bt/`.
+Do not assume a particular DLL was built from this source based on folder names alone.
+Because SDK code and custom changes live together, the SDK's original terms apply.

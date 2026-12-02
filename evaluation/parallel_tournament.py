@@ -38,8 +38,8 @@ def policy(index):
         if model['kind'] == 'legacy184_bundle':
             result = load_bundle_policy(path, 'cuda', model['legacy_min_altitude_m'])
         elif model['kind'] == 'junhwa_actor':
-            from junhwa_policy import load_junhwa_policy
-            result = load_junhwa_policy(path, 'cuda')
+            from teammate_actor import load_teammate_actor
+            result = load_teammate_actor(path, 'cuda')
         else:
             if model['config_from']:
                 bundle = torch.load(path, map_location='cpu', weights_only=False)

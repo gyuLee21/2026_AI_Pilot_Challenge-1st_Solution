@@ -14,12 +14,12 @@ for entry in (ROOT, ROOT / "src"):
     if str(entry) not in sys.path:
         sys.path.insert(0, str(entry))
 
-from claude_code import my_observation as MO
-from claude_code.action_provider import MLPActionProvider
-from claude_code.altguard_provider import AltGuardMPCProvider
-from claude_code.altblend_provider import AltBlendMPCProvider
-from claude_code.model import make_actor_critic, save_bundle, make_obs_normalizer
-from claude_code.observation_contract import (
+from policy import my_observation as MO
+from policy.action_provider import MLPActionProvider
+from policy.altguard_provider import AltGuardMPCProvider
+from policy.altblend_provider import AltBlendMPCProvider
+from policy.model import make_actor_critic, save_bundle, make_obs_normalizer
+from policy.observation_contract import (
     CUDAObservationState, CUDA_OBSERVATION_CONTRACT, uses_cuda_observation_contract,
 )
 from cuda_fdm.obs_reward import BatchObsReward
@@ -68,7 +68,7 @@ class SubmissionContractTests(unittest.TestCase):
                     "var": np.linspace(.3, 1.3, 214).tolist(), "count": 100.}
             for contract in ("explicit", "old_cuda", "legacy_cpu"):
                 path = Path(cls.temp.name) / f"{kind}_{contract}"
-                metadata = {"observation_module": "claude_code.my_observation",
+                metadata = {"observation_module": "policy.my_observation",
                             "observation_mode": MO.OBSERVATION_MODE}
                 if contract != "legacy_cpu":
                     metadata["trainer"] = "cuda_fdm.PPOGPUTrainer"
@@ -147,8 +147,8 @@ class SubmissionContractTests(unittest.TestCase):
         np.testing.assert_array_equal(p2._cuda_observation.rec.action_history, old_hist)
 
     def test_actual_entrypoints_construct_private_contract_without_network(self):
-        from claude_code import submission, submission_client, build_submission
-        self.assertIn("claude_code.observation_contract", build_submission.HIDDEN_IMPORTS)
+        from policy import submission, submission_client, build_submission
+        self.assertIn("policy.observation_contract", build_submission.HIDDEN_IMPORTS)
         constructed = []
         class NoSocketClient:
             def __init__(self, **kwargs):
@@ -169,14 +169,14 @@ class SubmissionContractTests(unittest.TestCase):
             with self.subTest(mode=mode), patch.object(sys, "argv", ["submission_client"]), \
                     patch.object(submission_client, "load_config", return_value=cfg), \
                     patch("dogfight.unreal.UnrealAIPilotUDPClient", NoSocketClient), \
-                    patch("claude_code.altguard_provider._load_teamshare_mpc", return_value=(FakeMPC(), None)), \
-                    patch("claude_code.altblend_provider._load_teamshare_mpc", return_value=(FakeMPC(), None)), \
+                    patch("policy.altguard_provider._load_teamshare_mpc", return_value=(FakeMPC(), None)), \
+                    patch("policy.altblend_provider._load_teamshare_mpc", return_value=(FakeMPC(), None)), \
                     patch.dict(sys.modules, {"mpc.transforms": SimpleNamespace(AngularRateEstimator=FakeRates)}):
                 submission_client.main()
         self.assertEqual(len(constructed), 4)
 
     def make_hybrid(self, provider_type, kind):
-        module = "claude_code.altguard_provider" if provider_type is AltGuardMPCProvider else "claude_code.altblend_provider"
+        module = "policy.altguard_provider" if provider_type is AltGuardMPCProvider else "policy.altblend_provider"
         transforms = SimpleNamespace(AngularRateEstimator=FakeRates)
         with patch(module + "._load_teamshare_mpc", return_value=(FakeMPC(), None)), \
                 patch.dict(sys.modules, {"mpc.transforms": transforms}):

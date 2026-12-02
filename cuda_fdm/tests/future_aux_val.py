@@ -121,7 +121,7 @@ def aux_trainer(enabled=True, **kwargs):
 
 def validate_cli_artifacts(folder):
     """Validate the actual bounded CLI checkpoint, scalar CSV and exported bundle."""
-    from claude_code.action_provider import MLPActionProvider
+    from policy.action_provider import MLPActionProvider
     from cuda_fdm.train_gpu import csv_header
     folder = Path(folder)
     checkpoint = torch.load(folder / "checkpoint.pt", map_location="cpu", weights_only=False)
@@ -354,8 +354,8 @@ class FutureAuxTests(unittest.TestCase):
         from cuda_fdm import gpu_ckpt_to_bundle as exporter
         from cuda_fdm.search_eval import load_policy
         from cuda_fdm.tests.submission_contract_audit import CapturingProvider, _states, _context, _command_array
-        from claude_code.model import make_obs_normalizer
-        from claude_code import my_observation as mo
+        from policy.model import make_obs_normalizer
+        from policy import my_observation as mo
         from cuda_fdm.obs_reward import BatchObsReward
         from dogfight.unreal import ProviderCommandPolicy
         with tempfile.TemporaryDirectory() as directory:

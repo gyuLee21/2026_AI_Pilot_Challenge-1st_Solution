@@ -6,7 +6,7 @@ equivalence with that older reconstructed-observation evaluator.
 """
 from collections import deque
 import numpy as np
-from claude_code import my_observation as MO
+from policy import my_observation as MO
 from dogfight.ai.action_provider import ActionProvider, ActionResult
 
 

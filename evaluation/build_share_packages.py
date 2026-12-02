@@ -11,7 +11,7 @@ from torch import nn
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'evaluation')]
-from junhwa_policy import JunhwaPolicy
+from teammate_actor import TeammateActorPolicy
 from cuda_fdm.ppo_gpu import build_actor_critic, RunningNorm, action_to_env
 from cuda_fdm.future_aux import inference_state_dict
 
@@ -59,9 +59,9 @@ def main():
         compact['cfg'].setdefault('activation','tanh')
         compact['cfg'].setdefault('num_bins',21)
         torch.save(compact,target/'model.pt')
-        deployed=JunhwaPolicy(torch.load(target/'model.pt',weights_only=True)).eval()
+        deployed=TeammateActorPolicy(torch.load(target/'model.pt',weights_only=True)).eval()
         if foreign:
-            reference=JunhwaPolicy(c).eval()
+            reference=TeammateActorPolicy(c).eval()
             reference_norm=None
         else:
             reference=build_actor_critic(obs_dim=214,act_dim=4,num_bins=cfg['num_bins'],
@@ -99,15 +99,15 @@ def main():
                         ref_logits=reference.actor_logits(reference_norm.normalize(x))
                         max_error=max(max_error,(logits-ref_logits).abs().max().item())
                         torch.testing.assert_close(logits,ref_logits,rtol=0,atol=0)
-        for folder in ('claude_code','src'):
+        for folder in ('policy','src'):
             shutil.copytree(TEMPLATE/folder,target/folder,dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
         for filename in ('my_observation.py','observation_contract.py'):
-            shutil.copy2(ROOT/'claude_code'/filename,target/'claude_code'/filename)
+            shutil.copy2(ROOT/'policy'/filename,target/'policy'/filename)
         shutil.copy2(TEMPLATE/'GeoMathUtil.py',target/'GeoMathUtil.py')
         shutil.copy2(TEMPLATE/'requirements.txt',target/'requirements.txt')
         shutil.copy2(ROOT/'evaluation/share_inference.py',target/'inference.py')
-        shutil.copy2(ROOT/'evaluation/junhwa_policy.py',target/'frozen_actor.py')
+        shutil.copy2(ROOT/'evaluation/teammate_actor.py',target/'frozen_actor.py')
         shutil.copy2(ROOT/'evaluation/SHARING_README_KO.md',target/'README.md')
         metadata=dict(name=name,iteration=iteration,scenario=scenario,source_name=source.name,
             source_sha256=sha(source),model_sha256=sha(target/'model.pt'),observation_size=214,

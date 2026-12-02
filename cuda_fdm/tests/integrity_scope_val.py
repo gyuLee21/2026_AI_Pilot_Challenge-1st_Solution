@@ -153,13 +153,13 @@ class IntegrityScopeTests(unittest.TestCase):
 
     def test_frozen_observation_model_and_unmodified_geometry_sources(self):
         manifest = json.loads((EXPERIMENT / "manifest.json").read_text(encoding="utf-8"))
-        for name in ("claude_code/my_observation.py", "claude_code/model.py"):
+        for name in ("policy/my_observation.py", "policy/model.py"):
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(),
                              manifest["source_sha256"][str(Path(name))], name)
         # Do not rebaseline the old manifest: compare all unchanged geometry
         # functions and every non-altitude config entry to its preserved source.
         old = (ALTITUDE_BEFORE / "claude_code__my_reward.py").read_text(encoding="utf-8")
-        new = (ROOT / "claude_code/my_reward.py").read_text(encoding="utf-8")
+        new = (ROOT / "policy/my_reward.py").read_text(encoding="utf-8")
         approved = {"initialize_reward_episode", "reset_distance_tracker", "compute_reward",
                     "_ownship_climb_rate_fps", "_low_altitude_potential"}
         for node in ast.parse(old).body:

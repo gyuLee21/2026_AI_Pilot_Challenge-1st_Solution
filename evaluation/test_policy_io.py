@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 import torch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from claude_code.model import make_actor_critic, save_bundle, make_obs_normalizer
+from policy.model import make_actor_critic, save_bundle, make_obs_normalizer
 
 
 class BundleTest(unittest.TestCase):

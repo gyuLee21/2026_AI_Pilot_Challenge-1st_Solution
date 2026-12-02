@@ -1,7 +1,7 @@
 import pytest
 import torch
 from torch import nn
-from evaluation import junhwa_policy
+from evaluation import teammate_actor
 
 
 def checkpoint(recurrent=True):
@@ -22,7 +22,7 @@ def checkpoint(recurrent=True):
 def test_actor_matches_reference_and_resets_only_selected_lane(tmp_path, recurrent):
     ckpt, body, gru, head = checkpoint(recurrent)
     path = tmp_path / 'model.pt'; torch.save(ckpt, path)
-    policy, norm = junhwa_policy.load_junhwa_policy(path, 'cpu')
+    policy, norm = teammate_actor.load_teammate_actor(path, 'cpu')
     assert norm is None  # normalization is inside adapter, never twice
     state = policy.initial_state(3, 'cpu')
     reference = torch.zeros(3, 8)
@@ -45,9 +45,9 @@ def test_rejects_unknown_actor_weights_and_invalid_norm(tmp_path):
     ckpt['model']['actor_unknown.weight'] = torch.ones(1)
     path = tmp_path / 'bad.pt'; torch.save(ckpt, path)
     with pytest.raises(ValueError, match='actor'):
-        junhwa_policy.load_junhwa_policy(path, 'cpu')
+        teammate_actor.load_teammate_actor(path, 'cpu')
     del ckpt['model']['actor_unknown.weight']
     ckpt['norm']['var'][0] = -1
     torch.save(ckpt, path)
     with pytest.raises(ValueError, match='normalization'):
-        junhwa_policy.load_junhwa_policy(path, 'cpu')
+        teammate_actor.load_teammate_actor(path, 'cpu')

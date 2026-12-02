@@ -9,7 +9,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from claude_code import my_reward as MR
+from policy import my_reward as MR
 from GeoMathUtil import GeometryInfo
 from cuda_fdm.reward_modes import (damage_reward, scheduled_exploiter_mode,
     reward_mode_name, EXPLOITER_CYCLE)
@@ -58,7 +58,7 @@ class DamageStyleTests(unittest.TestCase):
         # Frozen upstream source remains an independent arithmetic reference.
         root = next(p for p in Path(__file__).resolve().parents
                     if (p / "scripts/continue_depth_final_width.py").is_file())
-        spec = importlib.util.spec_from_file_location("upstream_reward_reference", root / "claude_code/my_reward.py")
+        spec = importlib.util.spec_from_file_location("upstream_reward_reference", root / "policy/my_reward.py")
         reference = importlib.util.module_from_spec(spec); spec.loader.exec_module(reference)
         rng = np.random.default_rng(9311)
         for mode in (0, 1):

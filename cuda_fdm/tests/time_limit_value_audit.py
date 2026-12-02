@@ -202,7 +202,7 @@ def main():
     torch.set_num_threads(1)
     root = Path(__file__).resolve().parents[2]
     core_files = ("cuda_fdm/ppo_gpu.py", "cuda_fdm/rl_env.py", "cuda_fdm/gen/obs_kernel.cu",
-                  "cuda_fdm/obs_reward.py", "claude_code/my_reward.py", "claude_code/ppo.py",
+                  "cuda_fdm/obs_reward.py", "policy/my_reward.py", "policy/ppo.py",
                   "src/dogfight/envs/termination.py")
     hashes = {f: hashlib.sha256((root / f).read_bytes()).hexdigest() for f in core_files}
     cases = [collect_case("mlp", expect_legacy=args.expect_legacy_defect),

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""claude_code 관측 모듈 (multi-frame).
+"""policy 관측 모듈 (multi-frame).
 
 이 파일은 학습, 평가, self-play, 제출 코드가 사용하는 외부 계약을 유지한다.
 

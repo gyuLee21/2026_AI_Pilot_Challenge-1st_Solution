@@ -22,7 +22,7 @@ from cuda_fdm.finite_checks import finite_max_abs_error, require_finite, require
 def test_action_mapping():
     """discrete index → env control 이 원본 규약과 일치:
     격자=linspace(-1,1,21), roll/pitch/rudder∈[-1,1] 그대로, throttle=[-1,1]→[0,1](0.5z+0.5).
-    (claude_code.model.discrete_indices_to_continuous + action_provider throttle 리맵)"""
+    (policy.model.discrete_indices_to_continuous + action_provider throttle 리맵)"""
     nb = 21   # 원본 train.py --action-bins 기본값.
     mid_idx = (nb - 1) // 2   # 홀수 격자의 중앙 index → 원값 0(중립).
     idx = torch.randint(0, nb, (1000, 4))

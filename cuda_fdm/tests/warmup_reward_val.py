@@ -5,7 +5,7 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-from claude_code.my_reward import MY_REWARD_CONFIG
+from policy.my_reward import MY_REWARD_CONFIG
 from cuda_fdm.obs_reward import BatchObsReward
 from cuda_fdm.rl_env import GpuDogfightVecEnv
 

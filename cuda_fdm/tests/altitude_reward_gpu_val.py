@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from claude_code import my_reward as MR
+from policy import my_reward as MR
 from cuda_fdm.finite_checks import require_finite, record_integrity_failure
 from cuda_fdm.ic import build_seed_vector
 from cuda_fdm.obs_reward import BatchObsReward

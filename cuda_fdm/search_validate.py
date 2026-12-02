@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from claude_code.model import MLPDiscreteActorCritic, GRUDiscreteActorCritic, load_bundle
+from policy.model import MLPDiscreteActorCritic, GRUDiscreteActorCritic, load_bundle
 from cuda_fdm.ppo_gpu import PPOGPUConfig, PPOGPUTrainer, build_actor_critic
 from cuda_fdm.rl_env import GpuDogfightVecEnv
 from cuda_fdm.search_eval import atomic_json, load_policy, evaluate_pair
@@ -35,8 +35,8 @@ def latency(checkpoint, output, count=2000):
     root = Path(__file__).resolve().parents[1]
     if str(root / "src") not in sys.path:
         sys.path.insert(0, str(root / "src"))
-    from claude_code.my_observation import build_observation, OBSERVATION_MODE
-    from claude_code.action_provider import MLPActionProvider
+    from policy.my_observation import build_observation, OBSERVATION_MODE
+    from policy.action_provider import MLPActionProvider
     from dogfight.unreal import ProviderCommandPolicy
     from dogfight.unreal.client import RemoteClientContext, PlaneSnapshot
     from dogfight.unreal.protocol import PlaneInfo, Rotation3D, Vector3D

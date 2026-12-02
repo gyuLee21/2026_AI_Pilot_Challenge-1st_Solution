@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """claude164r 관측 + my_reward 보상의 GPU 벡터화 (torch, fp64).
 
-CPU 참조(claude_code/my_observation.py, my_reward.py, GeoMathUtil.GeometryInfo)와
+CPU 참조(policy/my_observation.py, my_reward.py, GeoMathUtil.GeometryInfo)와
 **동일 규약**을 재현한다. 레이아웃/상수는 참조 모듈에서 직접 import 해 정합을 강제한다
 (참조가 바뀌면 검증 테스트가 어긋난다).
 
@@ -30,15 +30,15 @@ from cuda_fdm.reward_modes import (damage_reward, ALTITUDE_HUNT_REWARD, ALTITUDE
 _RELEASE = Path(__file__).resolve().parents[1]
 if str(_RELEASE) not in sys.path:
     sys.path.insert(0, str(_RELEASE))
-if str(_RELEASE / "claude_code") not in sys.path:
-    sys.path.insert(0, str(_RELEASE / "claude_code"))
+if str(_RELEASE / "policy") not in sys.path:
+    sys.path.insert(0, str(_RELEASE / "policy"))
 if str(_RELEASE / "cuda_fdm" / "tests") not in sys.path:
     sys.path.insert(0, str(_RELEASE / "cuda_fdm" / "tests"))
 _GEN = _RELEASE / "cuda_fdm" / "gen"
 
 # CPU 참조 상수/레이아웃 (정합 강제)
-import my_observation as R          # claude_code/my_observation.py
-import my_reward as RW              # claude_code/my_reward.py
+import my_observation as R          # policy/my_observation.py
+import my_reward as RW              # policy/my_reward.py
 
 OBS_SIZE = R.OBSERVATION_SIZE       # 214 (=50 scalar + 144 vector[가속도 30 포함] + 20 action-history)
 VEC_LAYOUT = R._VEC_LAYOUT          # [(key, kind, frame), ...] 38개

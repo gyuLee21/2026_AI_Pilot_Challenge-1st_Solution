@@ -7,6 +7,19 @@ from typing import Any
 
 from dogfight.ai.curriculum import CurriculumStage
 
+# The policy package was named ``claude_code`` during the competition; bundles
+# saved then still record module paths such as ``claude_code.my_observation``.
+LEGACY_MODULE_PREFIXES = {"claude_code.": "policy."}
+
+
+def resolve_module_name(module_name: str) -> str:
+    """Map a module path recorded by an older bundle to its current location."""
+    name = module_name.strip()
+    for old, new in LEGACY_MODULE_PREFIXES.items():
+        if name.startswith(old):
+            return new + name[len(old):]
+    return name
+
 
 def load_reward_hook(module_name: str) -> tuple[Callable[..., tuple[float, dict]], dict]:
     """Load a student reward module.
@@ -15,7 +28,7 @@ def load_reward_hook(module_name: str) -> tuple[Callable[..., tuple[float, dict]
       - MY_REWARD_CONFIG: dict
       - compute_reward(...): callable returning (float, dict)
     """
-    name = module_name.strip()
+    name = resolve_module_name(module_name)
     if not name:
         raise ValueError("reward module name is empty")
 
@@ -41,7 +54,7 @@ def load_reward_hook(module_name: str) -> tuple[Callable[..., tuple[float, dict]
 
 def load_curriculum_stages(module_name: str) -> list[CurriculumStage]:
     """Load custom CurriculumStage definitions from a student module."""
-    name = module_name.strip()
+    name = resolve_module_name(module_name)
     if not name:
         raise ValueError("curriculum stages module name is empty")
 
@@ -80,7 +93,7 @@ def load_observation_hook(module_name: str) -> dict[str, Any]:
       - OBSERVATION_LOW / OBSERVATION_HIGH: scalar or array-like bounds
       - describe_observation(): dict
     """
-    name = module_name.strip()
+    name = resolve_module_name(module_name)
     if not name:
         raise ValueError("observation module name is empty")
 
