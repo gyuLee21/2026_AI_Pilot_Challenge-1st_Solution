@@ -26,8 +26,7 @@ changing that lineage's imports or checkpoint protocol.
   `LE` (starts from the archived policy with the highest Nash weight) and `ME-ERE` (starts
   from the archived policy with the most distinctive payoff row), each paired with one of
   four reward profiles (`standard`, `attack`, `defense`, `altitude_hunt`). Each role keeps
-  its own bandit statistics over the four profiles. From 2026-09-02 the scheduler
-  rotated only the two ME roles (`EXPLOITER_ACTIVE_ROLES`); LE entries stay valid in the archive.
+  its own bandit statistics over the four profiles.
 - The bounded LR/entropy/rollout schedule is retained. The final checkpoint used
   rollout104, actor/critic LR5e-5, entropy coefficient1e-4 and gamma0.997.
 
