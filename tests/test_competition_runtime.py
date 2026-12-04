@@ -1,4 +1,5 @@
 """No GPU or weights: verify the restored lineage and launcher isolation."""
+import ast
 import hashlib
 import json
 import os
@@ -10,6 +11,19 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 LINEAGE = ROOT / 'research/competition_36500'
+
+
+def _module_constants(path):
+    """Read top-level literal constants without importing the module (no torch/CUDA)."""
+    tree = ast.parse(path.read_text(encoding='utf-8'))
+    constants = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            try:
+                constants[node.targets[0].id] = ast.literal_eval(node.value)
+            except ValueError:
+                pass
+    return constants
 
 
 class CompetitionRuntimeTest(unittest.TestCase):
@@ -45,6 +59,15 @@ class CompetitionRuntimeTest(unittest.TestCase):
             self.assertFalse(output.exists())
             command[command.index('three_nine')] = 'headon'
             self.assertNotEqual(subprocess.run(command, capture_output=True).returncode, 0)
+
+    def test_exploiter_grid_is_three_roles_by_four_reward_profiles(self):
+        constants = _module_constants(LINEAGE / 'runtime/cuda_fdm/ppo_gpu.py')
+        roles = constants['EXPLOITER_ROLES']
+        profiles = constants['PROFILE_NAMES']
+        self.assertEqual(roles, ('ME-EIE', 'LE', 'ME-ERE'))
+        self.assertEqual(set(profiles), {'standard', 'altitude_hunt', 'attack', 'defense'})
+        self.assertEqual(len(roles) * len(profiles), 12)
+        self.assertTrue(set(constants['EXPLOITER_ACTIVE_ROLES']) <= set(roles))
 
     def test_fuel_and_fcs_constants_restored_without_changing_primary_runtime(self):
         env = (LINEAGE / 'runtime/cuda_fdm/rl_env.py').read_text(encoding='utf-8')

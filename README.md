@@ -27,7 +27,7 @@ The trained policy was packaged as a CPU inference executable and submitted to t
 | 🔥 **GPU-resident training loop** | Observation, reward, termination and auto-reset fused into NVRTC kernels; rollout, GAE and PPO updates are all GPU tensors. The same training job went from **180 s to 2 s (~90×)**, about **82.5 years** of simulated flight in total |
 | 🧠 **Policy** | Separate actor/critic Tanh MLPs, 4 channels × 21-bin discrete actions, and an **auxiliary head** that predicts the opponent's position 0.5 s ahead and our own 1 s ahead (removed at inference) |
 | 🏟️ **League self-play** | Opponent pool of up to 24 (latest 1 · recent 4 · core 16 · new candidates 3). Side-swapped evaluation with 95% confidence intervals, core opponents chosen by **Nash weight** on the payoff matrix, and rematches against archived policies to catch regressions |
-| 🎯 **Exploiters** | 2 initializations (copy of the current main / an archived policy with a different matchup profile) × 4 reward styles (balanced · aggressive · defensive · crash-inducing). Trained and evaluated every 500 iterations, then added to the pool |
+| 🎯 **Exploiters** | **12 exploiter types** = 3 initializations (copy of the current main / the archived policy with the highest Nash weight / the archived policy with the most distinctive matchup profile) × 4 reward styles (balanced · aggressive · defensive · crash-inducing). A per-role bandit picks the reward style; exploiters are trained and evaluated every 500 iterations, then added to the pool |
 | 📦 **Submission & evaluation** | CPU inference with 10 Hz decisions / 60 Hz responses, UDP client, single-file PyInstaller EXE. Cross-checked between the GPU league and CPU matches using the competition DLLs |
 
 ## Training architecture
@@ -41,7 +41,7 @@ flowchart LR
     end
     POOL["Opponent pool (≤ 24)<br/>latest · recent · core · candidates"] -->|sampled per episode| ENV
     PPO -->|snapshot| POOL
-    EXP["Exploiters<br/>2 inits × 4 reward styles"] -->|added after evaluation| POOL
+    EXP["12 exploiters<br/>3 inits × 4 reward styles"] -->|added after evaluation| POOL
     ARCH["Cold archive"] -->|re-inserted on regression| POOL
 ```
 
